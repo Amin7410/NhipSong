@@ -6,6 +6,7 @@ import {
   formatHM,
   copyWeekBlocks,
   findConflicts,
+  isEmptyPage,
   minutesOfDay,
   parseISODate,
   startOfWeek,
@@ -25,6 +26,7 @@ import type { BlockPlacement } from '../components/useBlockDrag.ts';
 import { ActivityDetail } from '../features/ActivityDetail.tsx';
 import { ActivityForm } from '../features/ActivityForm.tsx';
 import { ClassDetail } from '../features/ClassDetail.tsx';
+import { useDayDecor } from '../features/decor/useDayDecor.ts';
 
 type Panel =
   | { type: 'new'; date: ISODate; startMin: Minutes }
@@ -45,6 +47,7 @@ export function CalendarPage() {
   const window14 = useMemo(() => twoWeekWindow(today), [today]);
   const [selected, setSelected] = useState<ISODate>(today);
   const [panel, setPanel] = useState<Panel>(null);
+  const decor = useDayDecor(window14);
 
   const viewSchedule = useMemo(
     () =>
@@ -75,6 +78,8 @@ export function CalendarPage() {
   const busyDays = useMemo(() => new Set(events.map((e) => e.date)), [events]);
 
   const isWeek = view === 'Tuần';
+  // Decorations drawn in the "Trang trí" tab, shown under each day's timetable (display only).
+  const overlays = Object.fromEntries(Object.entries(decor.pages).filter(([, page]) => !isEmptyPage(page)));
   const visibleDays = isWeek ? window14.filter((d) => startOfWeek(d) === startOfWeek(selected)) : [selected];
   const conflictCount = events.filter((e) => visibleDays.includes(e.date) && conflicts.has(e.key)).length;
   const openBlock = panel?.type === 'block' ? schedule.blocks.find((b) => b.id === panel.blockId) : undefined;
@@ -150,6 +155,7 @@ export function CalendarPage() {
       {conflictCount > 0 && <p className="banner">⚠️ Có {conflictCount} mục bị trùng giờ — chạm vào để chỉnh nhé.</p>}
 
       <Timeline
+        dayOverlays={overlays}
         onBlockChange={moveBlock}
         days={visibleDays}
         compact={isWeek && !isWide}

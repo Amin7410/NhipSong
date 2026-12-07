@@ -1,11 +1,12 @@
-import { formatHM, minutesOfDay, toISODate, WEEKDAY_SHORT, weekdayOf, parseISODate } from '../../domain/index.ts';
-import type { CalendarEvent, ISODate, Minutes } from '../../domain/index.ts';
+import { DAY_VIEW_END, DAY_VIEW_START, formatHM, minutesOfDay, toISODate, WEEKDAY_SHORT, weekdayOf, parseISODate } from '../../domain/index.ts';
+import type { CalendarEvent, DecorPage, ISODate, Minutes } from '../../domain/index.ts';
+import { DecorOverlay } from '../features/decor/DecorOverlay.tsx';
 import { useMediaQuery } from './common.tsx';
 import { layoutColumns } from './timelineLayout.ts';
 import { useBlockDrag, type BlockPlacement } from './useBlockDrag.ts';
 
-const DAY_START = 6 * 60;
-const DAY_END = 23 * 60;
+const DAY_START = DAY_VIEW_START;
+const DAY_END = DAY_VIEW_END;
 const STATUS_ICON = { todo: '', done: '✓', missed: '✕' } as const;
 
 interface Props {
@@ -20,9 +21,11 @@ interface Props {
   compact?: boolean;
   /** Tapping a day header (week views) — e.g. to jump into that day's detail. */
   onDayClick?(date: ISODate): void;
+  /** Decoration pages laid under each day's events (display only; hidden in compact mode). */
+  dayOverlays?: Record<ISODate, DecorPage>;
 }
 
-export function Timeline({ days, events, conflicts, onEventClick, onEmptyClick, onBlockChange, compact = false, onDayClick }: Props) {
+export function Timeline({ days, events, conflicts, onEventClick, onEmptyClick, onBlockChange, compact = false, onDayClick, dayOverlays }: Props) {
   // ~100px per hour on desktop, ~84px on phones: room for title + time + room on one block
   const isWide = useMediaQuery('(min-width: 900px)');
   const PX_PER_MIN = compact ? 0.8 : isWide ? 1.65 : 1.4;
@@ -85,6 +88,7 @@ export function Timeline({ days, events, conflicts, onEventClick, onEmptyClick, 
               {hours.map((h) => (
                 <div key={h} className="hour-line" style={{ top: y(h) }} />
               ))}
+              {!compact && dayOverlays?.[date] && <DecorOverlay page={dayOverlays[date]} />}
               {date === today && nowMin > DAY_START && nowMin < DAY_END && (
                 <div className="now-line" style={{ top: y(nowMin) }} />
               )}

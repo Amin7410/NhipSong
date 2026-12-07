@@ -3,6 +3,12 @@ import {
   buildEvents,
   computeWeekStats,
   copyWeekBlocks,
+  fitOverlay,
+  PAGE_H,
+  timeToPageY,
+  appendPoint,
+  hitStroke,
+  strokePath,
   snapBlockDuration,
   snapBlockStart,
   findConflicts,
@@ -110,5 +116,36 @@ describe('drag snapping', () => {
     expect(snapBlockDuration(5, 600)).toBe(15);
     expect(snapBlockDuration(90, 600)).toBe(60);
     expect(snapBlockDuration(60, 1380 - 30, 1380)).toBe(30);
+  });
+});
+
+describe('decor', () => {
+  const stroke = { id: 's', color: '#000', size: 10, opacity: 1, points: [[0, 0], [100, 0]] as [number, number][] };
+  it('hit-tests strokes with their thickness', () => {
+    expect(hitStroke(stroke, [50, 8], 4)).toBe(true); // 8 ≤ 4 + 5
+    expect(hitStroke(stroke, [50, 12], 4)).toBe(false);
+    expect(hitStroke(stroke, [120, 0], 6)).toBe(false);
+  });
+  it('builds a smooth path and drops jittery points', () => {
+    expect(strokePath([[0, 0], [10, 10], [20, 0]])).toBe('M0 0 Q10 10 15 5 L20 0');
+    expect(appendPoint([[0, 0]], [1, 1])).toHaveLength(1);
+    expect(appendPoint([[0, 0]], [5, 0])).toHaveLength(2);
+  });
+});
+
+describe('decor overlay mapping', () => {
+  it('maps time to the vertical axis', () => {
+    expect(timeToPageY(6 * 60)).toBe(0);
+    expect(timeToPageY(23 * 60)).toBe(PAGE_H);
+  });
+  it('keeps proportions on wide columns and only squeezes narrow ones', () => {
+    const wide = fitOverlay(2000, PAGE_H / 2); // plenty of width
+    expect(wide.sx).toBeCloseTo(0.5);
+    expect(wide.stickerStretch).toBeCloseTo(1);
+    expect(wide.offsetX).toBeCloseTo((2000 - 500) / 2);
+    const narrow = fitOverlay(300, PAGE_H / 2);
+    expect(narrow.sx).toBeCloseTo(0.3);
+    expect(narrow.offsetX).toBeCloseTo(0);
+    expect(narrow.stickerStretch).toBeCloseTo(0.5 / 0.3);
   });
 });

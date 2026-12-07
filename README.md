@@ -7,6 +7,7 @@ PWA thời khoá biểu cho 2 người, dùng chung trên iPhone, Android và la
 - **Hoạt động** ngoài giờ học 15/30/45/60 phút: chưa làm / đã xong / bị lỡ, kèm **ghi chú nội dung** và **lời nhắn** giữa hai người
 - Bật **❗ Quan trọng** để tô đỏ một hoạt động hoặc một buổi học cụ thể (VD: kiểm tra giữa kỳ)
 - Xem **theo ngày** (chi tiết, kéo thả) hoặc **cả tuần** (tổng quan) — cả trên điện thoại
+- Tab **🎨 Trang trí**: 14 trang vẽ tự do cho 14 ngày — bút, bút dạ quang, tẩy, sticker, nền giấy, phóng to/kéo trang, hoàn tác, tự lưu và đồng bộ cho cả hai
 - **Kéo thả** để dời giờ / đổi thời lượng, có **Hoàn tác**; **chép tuần này sang tuần sau** một chạm
 - Cảnh báo **trùng giờ**, **thống kê** theo môn, **AI Gemini** nhận xét tuần + gợi ý xếp lịch
 - **Thông báo** trước giờ học/ôn 10 phút, **đồng bộ realtime** giữa hai người
@@ -34,7 +35,7 @@ Phụ thuộc chỉ đi một chiều: `ui → app → data/services → domain`
 ### 1. Supabase (database + đăng nhập)
 1. Tạo project miễn phí tại https://supabase.com (region Singapore).
 2. **SQL Editor** → chạy lần lượt **từng file** trong `supabase/migrations/` theo thứ tự tên (`20261207…init.sql`, rồi `20261208…notes_important.sql`).
-   Đã chạy file init từ trước? Chỉ cần chạy thêm file `20261208…`.
+   Đã chạy các file cũ từ trước? Chỉ cần chạy thêm những file mới chưa chạy (`20261208000000_notes_important.sql`, `20261208010000_day_decor.sql`).
 3. **Authentication → Providers → Email**: tắt *Confirm email* cho tiện (hoặc giữ để xác nhận qua mail).
 4. **Project Settings → API**: copy `Project URL` và `anon public key`.
 
@@ -94,4 +95,5 @@ Từ đó cả hai cùng xem và sửa một lịch.
 - **Lịch**: chạm chỗ trống để thêm hoạt động; chạm hoạt động để đánh dấu xong/lỡ, bật Quan trọng, để lại lời nhắn.
   Nhấn giữ (điện thoại) hoặc kéo (laptop) để dời giờ; kéo mép dưới để đổi thời lượng. Nút **☰ Ngày / ▦ Tuần** đổi cách xem; ở chế độ Tuần chạm tên ngày để xem chi tiết ngày đó.
   Chạm buổi học trên trường → ghi chú / bật Quan trọng cho riêng buổi đó, hoặc *Buổi này được nghỉ*. Học bù: tab Trường → *Học bù*.
+- **Trang trí**: chọn một ngày → vẽ bằng 1 ngón, chụm 2 ngón để phóng to/di chuyển (laptop: Ctrl + lăn chuột để zoom, lăn chuột để cuộn). Công cụ 👆 để kéo, phóng to, xoay hoặc xoá sticker.
 - **AI**: *Nhận xét giúp mình* hoặc nhập mục tiêu → *Gợi ý hoạt động* → *Thêm* từng gợi ý muốn giữ.

@@ -56,7 +56,7 @@ export function ClassDetail({ event, onClose }: { event: CalendarEvent; onClose(
       </p>
       <p>{event.subtitle}{event.isMakeup ? ' · Buổi học bù' : ''}</p>
 
-      <Field label="Ghi chú cho buổi này">
+      <Field label="Ghi chú cho buổi này" aside={<ImportantToggle checked={important} onChange={setImportant} />}>
         <textarea
           rows={2}
           value={note}
@@ -64,7 +64,6 @@ export function ClassDetail({ event, onClose }: { event: CalendarEvent; onClose(
           placeholder="VD: Kiểm tra giữa kỳ, nộp bài tập nhóm, mang máy tính…"
         />
       </Field>
-      <ImportantToggle checked={important} onChange={setImportant} />
       <p className="hint">Chỉ áp dụng cho buổi ngày {event.date.split('-').reverse().join('/')}, các tuần khác không đổi.</p>
 
       {error && <p className="error">{error}</p>}

@@ -53,7 +53,7 @@ export function ActivityForm({ initial, date, startMin, onClose }: Props) {
   return (
     <Sheet title={initial ? 'Sửa hoạt động' : 'Thêm hoạt động'} onClose={onClose}>
       <form className="form" onSubmit={submit}>
-        <Field label="Hoạt động">
+        <Field label="Hoạt động" aside={<ImportantToggle checked={important} onChange={setImportant} />}>
           <input
             value={title}
             onChange={(e) => setTitle(e.target.value)}
@@ -65,7 +65,6 @@ export function ActivityForm({ initial, date, startMin, onClose }: Props) {
         <Field label="Ghi chú nội dung">
           <textarea rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Chi tiết cần nhớ (tuỳ chọn)" />
         </Field>
-        <ImportantToggle checked={important} onChange={setImportant} />
         <div className="form-row">
           <Field label="Ngày">
             <input type="date" value={day} onChange={(e) => setDay(e.target.value)} required />

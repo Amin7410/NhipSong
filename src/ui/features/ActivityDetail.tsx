@@ -51,8 +51,10 @@ export function ActivityDetail({ block, onEdit, onClose }: Props) {
         {formatHM(block.startMin + block.durationMin)} · {block.durationMin} phút
         {subject && block.title ? ` · ${subject.name}` : ''}
       </p>
+      <div className="meta-actions">
+        <ImportantToggle checked={block.important} onChange={setImportant} />
+      </div>
       {block.note && <p className="content-note">📝 {block.note}</p>}
-      <ImportantToggle checked={block.important} onChange={setImportant} />
 
       <div className="status-row">
         {STATUSES.map((s) => (

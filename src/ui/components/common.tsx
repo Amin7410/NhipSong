@@ -3,12 +3,15 @@ import type { Subject } from '../../domain/index.ts';
 
 export const SUBJECT_COLORS = ['#f6a5c0', '#f9c784', '#a8d8b9', '#9cc9f5', '#c3b1f2', '#f7a8a0', '#8fd3d0', '#e7b6e0'];
 
-export function Field({ label, children }: { label: string; children: ReactNode }) {
+export function Field({ label, aside, children }: { label: string; aside?: ReactNode; children: ReactNode }) {
   return (
-    <label className="field">
-      <span>{label}</span>
-      {children}
-    </label>
+    <div className="field">
+      <div className="field-head">
+        <span>{label}</span>
+        {aside}
+      </div>
+      <label className="field-control" aria-label={label}>{children}</label>
+    </div>
   );
 }
 
@@ -41,6 +44,7 @@ export function Segmented<T extends string | number>({
   );
 }
 
+/** Subject picker as a dropdown with a color dot — stays compact however many subjects there are. */
 export function SubjectSelect({
   subjects,
   value,
@@ -52,24 +56,17 @@ export function SubjectSelect({
   onChange(id: string | null): void;
   allowNone?: boolean;
 }) {
+  const current = subjects.find((s) => s.id === value);
+  const sorted = [...subjects].sort((a, b) => a.name.localeCompare(b.name, 'vi'));
   return (
-    <div className="subject-pills">
-      {allowNone && (
-        <button type="button" className={value === null ? 'pill is-active' : 'pill'} onClick={() => onChange(null)}>
-          Khác
-        </button>
-      )}
-      {subjects.map((s) => (
-        <button
-          key={s.id}
-          type="button"
-          className={value === s.id ? 'pill is-active' : 'pill'}
-          style={{ '--c': s.color } as React.CSSProperties}
-          onClick={() => onChange(s.id)}
-        >
-          {s.name}
-        </button>
-      ))}
+    <div className="subject-select" style={{ '--c': current?.color ?? 'var(--line)' } as React.CSSProperties}>
+      <span className="subject-select-dot" aria-hidden />
+      <select value={value ?? ''} onChange={(e) => onChange(e.target.value || null)} required={!allowNone}>
+        {(allowNone || !current) && <option value="">{allowNone ? '— Không liên quan môn nào —' : 'Chọn môn…'}</option>}
+        {sorted.map((s) => (
+          <option key={s.id} value={s.id}>{s.name}</option>
+        ))}
+      </select>
     </div>
   );
 }
@@ -121,21 +118,18 @@ export function formatDuration(min: number): string {
   return h ? `${h}g${m ? ` ${m}p` : ''}` : `${m}p`;
 }
 
-/** Switch that marks an item as important (highlighted red on the timeline). */
+/** Small chip that marks an item as important (highlighted red on the timeline). */
 export function ImportantToggle({ checked, onChange }: { checked: boolean; onChange(v: boolean): void }) {
   return (
     <button
       type="button"
       role="switch"
       aria-checked={checked}
-      className={checked ? 'important-toggle is-on' : 'important-toggle'}
+      title="Tô đỏ trên lịch để dễ chú ý"
+      className={checked ? 'important-chip is-on' : 'important-chip'}
       onClick={() => onChange(!checked)}
     >
-      <span className="important-toggle-label">
-        <b>❗ Quan trọng</b>
-        <small>Tô đỏ trên lịch để dễ chú ý</small>
-      </span>
-      <span className="switch" aria-hidden />
+      ❗ Quan trọng
     </button>
   );
 }

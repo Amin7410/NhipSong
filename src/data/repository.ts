@@ -4,6 +4,9 @@ import type {
   Note,
   Schedule,
   Activity,
+  DayDecor,
+  DecorPage,
+  ISODate,
   SessionNote,
   Subject,
 } from '../domain/index.ts';
@@ -142,6 +145,26 @@ export class SpaceRepository {
       return;
     }
     unwrap(await requireSupabase().from(TABLE[kind]).delete().eq('id', id));
+  }
+
+  async listDecor(dates: ISODate[]): Promise<DayDecor[]> {
+    if (isDemoMode) return demoStore.listDecor(dates);
+    const rows = unwrap(
+      await requireSupabase().from('day_decor').select('date, page, updated_at').eq('space_id', this.spaceId).in('date', dates),
+    );
+    return (rows as Record<string, unknown>[]).map((r) => fromRow<DayDecor>(r));
+  }
+
+  async saveDecor(date: ISODate, page: DecorPage): Promise<void> {
+    if (isDemoMode) return demoStore.saveDecor(date, page);
+    unwrap(
+      await requireSupabase()
+        .from('day_decor')
+        .upsert(
+          { space_id: this.spaceId, date, page, updated_at: new Date().toISOString() },
+          { onConflict: 'space_id,date' },
+        ),
+    );
   }
 
   async listNotes(blockId: string, members: Member[]): Promise<Note[]> {

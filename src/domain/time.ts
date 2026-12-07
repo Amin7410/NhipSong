@@ -56,3 +56,7 @@ export const WEEKDAY_SHORT: Record<Weekday, string> = {
 export const WEEKDAY_LONG: Record<Weekday, string> = {
   1: 'Thứ Hai', 2: 'Thứ Ba', 3: 'Thứ Tư', 4: 'Thứ Năm', 5: 'Thứ Sáu', 6: 'Thứ Bảy', 7: 'Chủ Nhật',
 };
+
+/** Hours shown on the calendar timeline (also the vertical axis of decoration pages). */
+export const DAY_VIEW_START: Minutes = 6 * 60;
+export const DAY_VIEW_END: Minutes = 23 * 60;

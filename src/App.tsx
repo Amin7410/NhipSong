@@ -3,6 +3,7 @@ import { AuthProvider, useAuth } from './app/AuthContext.tsx';
 import { SpaceProvider } from './app/SpaceContext.tsx';
 import { CalendarPage } from './ui/pages/CalendarPage.tsx';
 import { CoachPage } from './ui/pages/CoachPage.tsx';
+import { DecorPage } from './ui/pages/DecorPage.tsx';
 import { LoginPage } from './ui/pages/LoginPage.tsx';
 import { SchoolPage } from './ui/pages/SchoolPage.tsx';
 import { SettingsPage } from './ui/pages/SettingsPage.tsx';
@@ -11,6 +12,7 @@ import { StatsPage } from './ui/pages/StatsPage.tsx';
 const TABS = [
   { id: 'calendar', icon: '🗓️', label: 'Lịch', Page: CalendarPage },
   { id: 'school', icon: '🎒', label: 'Trường', Page: SchoolPage },
+  { id: 'decor', icon: '🎨', label: 'Trang trí', Page: DecorPage },
   { id: 'stats', icon: '📈', label: 'Tiến độ', Page: StatsPage },
   { id: 'coach', icon: '✨', label: 'AI', Page: CoachPage },
   { id: 'settings', icon: '⚙️', label: 'Cài đặt', Page: SettingsPage },

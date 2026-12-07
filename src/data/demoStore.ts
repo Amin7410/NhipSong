@@ -3,6 +3,9 @@ import {
   toISODate,
   twoWeekWindow,
   type Course,
+  type DayDecor,
+  type DecorPage,
+  type ISODate,
   type CourseException,
   type Note,
   type Schedule,
@@ -12,6 +15,15 @@ import {
 } from '../domain/index.ts';
 
 const STORAGE_KEY = 'nhip-song-demo-v2';
+const DECOR_KEY = 'nhip-song-demo-decor-v1';
+
+function loadDecor(): Record<ISODate, DayDecor> {
+  try {
+    return JSON.parse(localStorage.getItem(DECOR_KEY) ?? '{}') as Record<ISODate, DayDecor>;
+  } catch {
+    return {};
+  }
+}
 
 export interface DemoMember {
   userId: string;
@@ -183,8 +195,11 @@ export const demoStore = {
     } else if (key === 'courses') {
       s.schedule.courses = s.schedule.courses.filter((x) => x.id !== id);
       s.schedule.exceptions = s.schedule.exceptions.filter((x) => x.courseId !== id);
+      s.schedule.sessionNotes = s.schedule.sessionNotes.filter((x) => x.courseId !== id);
     } else if (key === 'exceptions') {
       s.schedule.exceptions = s.schedule.exceptions.filter((x) => x.id !== id);
+    } else if (key === 'sessionNotes') {
+      s.schedule.sessionNotes = s.schedule.sessionNotes.filter((x) => x.id !== id);
     } else {
       s.schedule.blocks = s.schedule.blocks.filter((x) => x.id !== id);
       s.notes = s.notes.filter((n) => n.blockId !== id);
@@ -210,6 +225,21 @@ export const demoStore = {
     });
     saveState(s);
     notify();
+  },
+
+  listDecor(dates: ISODate[]): DayDecor[] {
+    const all = loadDecor();
+    return dates.flatMap((d) => (all[d] ? [all[d]] : []));
+  },
+
+  saveDecor(date: ISODate, page: DecorPage): void {
+    const all = loadDecor();
+    all[date] = { date, page, updatedAt: new Date().toISOString() };
+    try {
+      localStorage.setItem(DECOR_KEY, JSON.stringify(all));
+    } catch {
+      throw new Error('Bộ nhớ trình duyệt đã đầy, không lưu được trang này');
+    }
   },
 
   subscribe(onChange: () => void): () => void {
