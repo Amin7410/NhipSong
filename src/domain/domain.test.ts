@@ -50,9 +50,10 @@ const schedule: Schedule = {
     { id: 'e1', courseId: 'c1', date: '2026-12-14', kind: 'cancel', startPeriod: null, endPeriod: null, room: null },
     { id: 'e2', courseId: 'c1', date: '2026-12-16', kind: 'makeup', startPeriod: 7, endPeriod: 9, room: 'B2' },
   ],
+  sessionNotes: [{ id: 'n1', courseId: 'c1', date: '2026-12-07', note: 'Kiểm tra', important: true }],
   blocks: [
-    { id: 'b1', subjectId: 's1', title: '', date: '2026-12-07', startMin: 480, durationMin: 30, status: 'done' },
-    { id: 'b2', subjectId: 's1', title: 'Ôn', date: '2026-12-08', startMin: 1200, durationMin: 60, status: 'missed' },
+    { id: 'b1', subjectId: 's1', title: '', date: '2026-12-07', startMin: 480, durationMin: 30, status: 'done', note: '', important: false },
+    { id: 'b2', subjectId: 's1', title: 'Ôn', date: '2026-12-08', startMin: 1200, durationMin: 60, status: 'missed', note: '', important: false },
   ],
 };
 
@@ -63,10 +64,15 @@ describe('buildEvents', () => {
     expect(classes).toEqual(['2026-12-07', '2026-12-16']);
     expect(events.find((e) => e.isMakeup)?.subtitle).toBe('Ca 3 · B2');
   });
-  it('detects overlap between class and study block', () => {
+  it('attaches a session note only to that one class occurrence', () => {
+    const classes = events.filter((e) => e.kind === 'class');
+    expect(classes[0]).toMatchObject({ note: 'Kiểm tra', important: true });
+    expect(classes[1]).toMatchObject({ note: '', important: false });
+  });
+  it('detects overlap between class and activity', () => {
     const conflicts = findConflicts(events);
-    expect(conflicts.has('study:b1')).toBe(true);
-    expect(conflicts.has('study:b2')).toBe(false);
+    expect(conflicts.has('activity:b1')).toBe(true);
+    expect(conflicts.has('activity:b2')).toBe(false);
   });
   it('finds free slots around events', () => {
     const slots = findFreeSlots(events, ['2026-12-07']);

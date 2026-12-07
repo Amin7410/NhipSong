@@ -4,26 +4,28 @@ import {
   BLOCK_DURATIONS,
   formatHM,
   parseHM,
+  type Activity,
   type BlockDuration,
   type ISODate,
   type Minutes,
-  type StudyBlock,
 } from '../../domain/index.ts';
 import { Sheet } from '../components/Sheet.tsx';
-import { Field, Segmented, SubjectSelect, useAction } from '../components/common.tsx';
+import { Field, ImportantToggle, Segmented, SubjectSelect, useAction } from '../components/common.tsx';
 
 interface Props {
-  initial?: StudyBlock;
+  initial?: Activity;
   date: ISODate;
   startMin: Minutes;
   onClose(): void;
 }
 
-/** Create or edit a home study block. */
-export function BlockForm({ initial, date, startMin, onClose }: Props) {
+/** Create or edit an activity outside school hours. */
+export function ActivityForm({ initial, date, startMin, onClose }: Props) {
   const { schedule, mutate } = useSpace();
-  const [subjectId, setSubjectId] = useState<string | null>(initial?.subjectId ?? schedule.subjects[0]?.id ?? null);
   const [title, setTitle] = useState(initial?.title ?? '');
+  const [subjectId, setSubjectId] = useState<string | null>(initial?.subjectId ?? null);
+  const [note, setNote] = useState(initial?.note ?? '');
+  const [important, setImportant] = useState(initial?.important ?? false);
   const [day, setDay] = useState(initial?.date ?? date);
   const [time, setTime] = useState(formatHM(initial?.startMin ?? startMin));
   const [duration, setDuration] = useState<BlockDuration>(initial?.durationMin ?? 30);
@@ -31,7 +33,15 @@ export function BlockForm({ initial, date, startMin, onClose }: Props) {
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const data = { subjectId, title: title.trim(), date: day, startMin: parseHM(time), durationMin: duration };
+    const data = {
+      title: title.trim(),
+      subjectId,
+      note: note.trim(),
+      important,
+      date: day,
+      startMin: parseHM(time),
+      durationMin: duration,
+    };
     const ok = await run(() =>
       mutate((repo) =>
         initial ? repo.update('block', initial.id, data) : repo.create('block', { ...data, status: 'todo' }),
@@ -41,14 +51,21 @@ export function BlockForm({ initial, date, startMin, onClose }: Props) {
   };
 
   return (
-    <Sheet title={initial ? 'Sửa khối học' : 'Thêm khối học ở nhà'} onClose={onClose}>
+    <Sheet title={initial ? 'Sửa hoạt động' : 'Thêm hoạt động'} onClose={onClose}>
       <form className="form" onSubmit={submit}>
-        <Field label="Môn">
-          <SubjectSelect subjects={schedule.subjects} value={subjectId} onChange={setSubjectId} allowNone />
+        <Field label="Hoạt động">
+          <input
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="VD: Làm bài tập, Đi gym, Dọn phòng…"
+            required={!subjectId}
+            autoFocus={!initial}
+          />
         </Field>
-        <Field label="Nội dung (tuỳ chọn)">
-          <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="VD: Làm bài tập chương 3" />
+        <Field label="Ghi chú nội dung">
+          <textarea rows={2} value={note} onChange={(e) => setNote(e.target.value)} placeholder="Chi tiết cần nhớ (tuỳ chọn)" />
         </Field>
+        <ImportantToggle checked={important} onChange={setImportant} />
         <div className="form-row">
           <Field label="Ngày">
             <input type="date" value={day} onChange={(e) => setDay(e.target.value)} required />
@@ -60,6 +77,11 @@ export function BlockForm({ initial, date, startMin, onClose }: Props) {
         <Field label="Thời lượng">
           <Segmented options={BLOCK_DURATIONS} value={duration} onChange={setDuration} render={(d) => `${d}p`} />
         </Field>
+        {schedule.subjects.length > 0 && (
+          <Field label="Liên quan môn (tuỳ chọn)">
+            <SubjectSelect subjects={schedule.subjects} value={subjectId} onChange={setSubjectId} allowNone />
+          </Field>
+        )}
         {error && <p className="error">{error}</p>}
         <button className="btn btn--primary" disabled={busy}>
           {busy ? 'Đang lưu…' : initial ? 'Lưu thay đổi' : 'Thêm vào lịch'}

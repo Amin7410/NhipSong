@@ -41,15 +41,26 @@ export interface CourseException {
   room: string | null;
 }
 
-/** A self-study block at home. */
-export interface StudyBlock {
+/** Something planned outside school hours (study, chores, exercise…), optionally tied to a subject. */
+export interface Activity {
   id: string;
   subjectId: string | null;
   title: string;
+  note: string;
+  important: boolean;
   date: ISODate;
   startMin: Minutes;
   durationMin: BlockDuration;
   status: BlockStatus;
+}
+
+/** Note / "important" flag attached to ONE occurrence of a school class (e.g. "kiểm tra giữa kỳ"). */
+export interface SessionNote {
+  id: string;
+  courseId: string;
+  date: ISODate;
+  note: string;
+  important: boolean;
 }
 
 export interface Note {
@@ -65,13 +76,14 @@ export interface Schedule {
   subjects: Subject[];
   courses: Course[];
   exceptions: CourseException[];
-  blocks: StudyBlock[];
+  blocks: Activity[];
+  sessionNotes: SessionNote[];
 }
 
 /** Unified, render-ready item on the timeline. */
 export interface CalendarEvent {
   key: string;
-  kind: 'class' | 'study';
+  kind: 'class' | 'activity';
   sourceId: string;
   date: ISODate;
   startMin: Minutes;
@@ -79,6 +91,8 @@ export interface CalendarEvent {
   title: string;
   subtitle: string;
   color: string;
+  note: string;
+  important: boolean;
   status?: BlockStatus;
   isMakeup?: boolean;
 }

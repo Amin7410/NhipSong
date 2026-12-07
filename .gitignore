@@ -2,6 +2,10 @@ node_modules
 dist
 .env
 .env.local
+.vercel
 *.tsbuildinfo
 supabase/.temp
 supabase/functions/_shared/domain
+
+.vercel
+.env*

@@ -134,7 +134,7 @@ export function useBlockDrag({ pxPerMin, bounds, onCommit }: Options) {
 
   /** Attach to onPointerDown of a study block (mode "move") or its resize handle (mode "resize"). */
   const begin = (e: React.PointerEvent, event: CalendarEvent, mode: DragMode) => {
-    if (event.kind !== 'study' || e.button !== 0 || session.current) return;
+    if (event.kind !== 'activity' || e.button !== 0 || session.current) return;
     if (mode === 'resize') e.stopPropagation();
     const s: Session = {
       pointerId: e.pointerId,

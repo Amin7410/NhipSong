@@ -1,4 +1,4 @@
-import type { CalendarEvent, ISODate, Minutes, StudyBlock, Subject } from './types.ts';
+import type { CalendarEvent, ISODate, Minutes, Activity, Subject } from './types.ts';
 import { addDays, rangeDays } from './time.ts';
 
 /** Keys of events that overlap another event on the same day. */
@@ -61,7 +61,7 @@ export interface WeekStats {
   bySubject: SubjectStat[];
 }
 
-export function computeWeekStats(blocks: StudyBlock[], subjects: Subject[], days: ISODate[]): WeekStats {
+export function computeWeekStats(blocks: Activity[], subjects: Subject[], days: ISODate[]): WeekStats {
   const daySet = new Set(days);
   const inWeek = blocks.filter((b) => daySet.has(b.date));
   const subjectById = new Map(subjects.map((s) => [s.id, s]));
@@ -113,9 +113,9 @@ function groupBy<T, K>(items: T[], key: (t: T) => K): Map<K, T[]> {
  * Copies start as "todo"; blocks already present in the target week (same day, time, subject) are skipped,
  * so running it twice never creates duplicates.
  */
-export function copyWeekBlocks(blocks: StudyBlock[], sourceMonday: ISODate): Omit<StudyBlock, 'id'>[] {
+export function copyWeekBlocks(blocks: Activity[], sourceMonday: ISODate): Omit<Activity, 'id'>[] {
   const source = new Set(rangeDays(sourceMonday, 7));
-  const signature = (b: Pick<StudyBlock, 'date' | 'startMin' | 'subjectId'>) =>
+  const signature = (b: Pick<Activity, 'date' | 'startMin' | 'subjectId'>) =>
     `${b.date}|${b.startMin}|${b.subjectId ?? ''}`;
   const existing = new Set(blocks.map(signature));
 

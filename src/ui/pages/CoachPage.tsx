@@ -25,7 +25,7 @@ export function CoachPage() {
       await mutate((r) =>
         r.create('block', {
           subjectId: s.subjectId, title: s.title, date: s.date, startMin: parseHM(s.start),
-          durationMin: s.durationMin, status: 'todo',
+          durationMin: s.durationMin, status: 'todo', note: s.reason, important: false,
         }),
       );
       setSuggestions((list) => list.filter((x) => x !== s));
@@ -63,7 +63,7 @@ export function CoachPage() {
           disabled={busy}
           onClick={() => run(async () => setSuggestions(await suggestBlocks(schedule, days, goal)))}
         >
-          {busy ? 'Đang xếp…' : 'Gợi ý khối học'}
+          {busy ? 'Đang xếp…' : 'Gợi ý hoạt động'}
         </button>
         <ul className="suggestions">
           {suggestions.map((s, i) => (

@@ -14,7 +14,7 @@ interface SpaceValue {
 }
 
 const SpaceContext = createContext<SpaceValue | null>(null);
-const EMPTY: Schedule = { subjects: [], courses: [], exceptions: [], blocks: [] };
+const EMPTY: Schedule = { subjects: [], courses: [], exceptions: [], blocks: [], sessionNotes: [] };
 
 export function SpaceProvider({ children, fallback }: { children: ReactNode; fallback: ReactNode }) {
   const { displayName, signOut } = useAuth();

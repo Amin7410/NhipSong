@@ -14,7 +14,7 @@ interface ReminderPayload {
 }
 
 self.addEventListener('push', (event) => {
-  const data: ReminderPayload = event.data?.json() ?? { title: 'Nhịp Học', body: 'Đến giờ rồi nè!' };
+  const data: ReminderPayload = event.data?.json() ?? { title: 'Nhịp Sống', body: 'Đến giờ rồi nè!' };
   event.waitUntil(
     self.registration.showNotification(data.title, {
       body: data.body,

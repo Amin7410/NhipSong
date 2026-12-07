@@ -14,13 +14,18 @@ interface Props {
   conflicts: Set<string>;
   onEventClick(e: CalendarEvent): void;
   onEmptyClick(date: ISODate, startMin: Minutes): void;
-  /** Study blocks become draggable/resizable when provided. */
+  /** Activities become draggable/resizable when provided (ignored in compact mode). */
   onBlockChange?(blockId: string, next: BlockPlacement): void;
+  /** Dense week overview for phones: titles only, smaller hours, no dragging. */
+  compact?: boolean;
+  /** Tapping a day header (week views) — e.g. to jump into that day's detail. */
+  onDayClick?(date: ISODate): void;
 }
 
-export function Timeline({ days, events, conflicts, onEventClick, onEmptyClick, onBlockChange }: Props) {
+export function Timeline({ days, events, conflicts, onEventClick, onEmptyClick, onBlockChange, compact = false, onDayClick }: Props) {
   // ~100px per hour on desktop, ~84px on phones: room for title + time + room on one block
-  const PX_PER_MIN = useMediaQuery('(min-width: 900px)') ? 1.65 : 1.4;
+  const isWide = useMediaQuery('(min-width: 900px)');
+  const PX_PER_MIN = compact ? 0.8 : isWide ? 1.65 : 1.4;
   const today = toISODate(new Date());
   const nowMin = minutesOfDay(new Date());
   const hours = Array.from({ length: (DAY_END - DAY_START) / 60 + 1 }, (_, i) => DAY_START + i * 60);
@@ -31,7 +36,7 @@ export function Timeline({ days, events, conflicts, onEventClick, onEmptyClick, 
     bounds: { start: DAY_START, end: DAY_END },
     onCommit: (blockId, next) => onBlockChange?.(blockId, next),
   });
-  const draggable = Boolean(onBlockChange);
+  const draggable = Boolean(onBlockChange) && !compact;
 
   // While dragging, the moved block is rendered at its preview position (possibly in another day column).
   const shown = drag.preview
@@ -49,14 +54,20 @@ export function Timeline({ days, events, conflicts, onEventClick, onEmptyClick, 
   };
 
   return (
-    <div className="timeline" style={{ '--cols': days.length } as React.CSSProperties}>
+    <div className={compact ? 'timeline is-compact' : 'timeline'} style={{ '--cols': days.length } as React.CSSProperties}>
       {days.length > 1 && (
         <div className="timeline-head">
           <span />
           {days.map((d) => (
-            <span key={d} className={d === today ? 'is-today' : ''}>
+            <button
+              key={d}
+              type="button"
+              className={d === today ? 'timeline-day-head is-today' : 'timeline-day-head'}
+              onClick={() => onDayClick?.(d)}
+              disabled={!onDayClick}
+            >
               {WEEKDAY_SHORT[weekdayOf(d)]} <b>{parseISODate(d).getDate()}</b>
-            </span>
+            </button>
           ))}
         </div>
       )}
@@ -79,7 +90,7 @@ export function Timeline({ days, events, conflicts, onEventClick, onEmptyClick, 
               )}
               {dayEvents.map((ev) => {
                 const { col, cols } = columns.get(ev.key)!;
-                const canDrag = draggable && ev.kind === 'study';
+                const canDrag = draggable && ev.kind === 'activity';
                 const isDragging = drag.preview?.key === ev.key;
                 return (
                   <button
@@ -88,6 +99,7 @@ export function Timeline({ days, events, conflicts, onEventClick, onEmptyClick, 
                       'event',
                       `event--${ev.kind}`,
                       ev.status ? `is-${ev.status}` : '',
+                      ev.important ? 'is-important' : '',
                       conflicts.has(ev.key) ? 'has-conflict' : '',
                       canDrag ? 'is-draggable' : '',
                       isDragging ? 'is-dragging' : '',
@@ -95,11 +107,13 @@ export function Timeline({ days, events, conflicts, onEventClick, onEmptyClick, 
                     style={{
                       top: y(ev.startMin),
                       height: Math.max(y(ev.endMin) - y(ev.startMin) - 3, 24),
-                      left: `calc(${(col / cols) * 100}% + 2px)`,
-                      width: `calc(${100 / cols}% - 4px)`,
+                      // Compact columns are too narrow to split; overlapping items cascade instead.
+                      left: compact ? `calc(${col * 22}% + 1px)` : `calc(${(col / cols) * 100}% + 2px)`,
+                      width: compact ? `calc(${100 - col * 22}% - 2px)` : `calc(${100 / cols}% - 4px)`,
+                      zIndex: compact ? 2 + col : undefined,
                       '--c': ev.color,
                     } as React.CSSProperties}
-                    title={`${ev.title}\n${formatHM(ev.startMin)}–${formatHM(ev.endMin)} · ${ev.subtitle}`}
+                    title={[ev.title, `${formatHM(ev.startMin)}–${formatHM(ev.endMin)} · ${ev.subtitle}`, ev.note].filter(Boolean).join('\n')}
                     onPointerDown={canDrag ? (e) => drag.begin(e, ev, 'move') : undefined}
                     onContextMenu={canDrag ? (e) => e.preventDefault() : undefined}
                     onClick={(e) => {
@@ -108,15 +122,19 @@ export function Timeline({ days, events, conflicts, onEventClick, onEmptyClick, 
                     }}
                   >
                     <span className="event-title">
+                      {ev.important && <i className="important-mark">!</i>}
                       {ev.status && STATUS_ICON[ev.status] && <i>{STATUS_ICON[ev.status]}</i>}
                       {ev.isMakeup && <i>↺</i>}
                       {ev.title}
                     </span>
+                    {!compact && (
                     <span className="event-sub">
                       {isDragging
                         ? `${formatHM(ev.startMin)}–${formatHM(ev.endMin)} · ${ev.endMin - ev.startMin} phút`
                         : `${formatHM(ev.startMin)} · ${ev.subtitle}`}
                     </span>
+                    )}
+                    {!compact && ev.note && !isDragging && <span className="event-note">📝 {ev.note}</span>}
                     {canDrag && (
                       <span
                         className="resize-handle"

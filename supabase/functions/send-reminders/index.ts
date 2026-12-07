@@ -24,17 +24,19 @@ function localNow() {
 
 async function loadSchedule(spaceId: string, date: string): Promise<Schedule> {
   const q = (table: string) => db.from(table).select('*').eq('space_id', spaceId);
-  const [subjects, courses, exceptions, blocks] = await Promise.all([
+  const [subjects, courses, exceptions, blocks, sessionNotes] = await Promise.all([
     q('subjects'),
     q('courses'),
     q('course_exceptions').eq('date', date),
     q('study_blocks').eq('date', date).eq('status', 'todo'),
+    q('course_session_notes').eq('date', date),
   ]);
   return fromDbSchedule({
     subjects: subjects.data,
     courses: courses.data,
     exceptions: exceptions.data,
     blocks: blocks.data,
+    sessionNotes: sessionNotes.data,
   } as DbRows);
 }
 
@@ -60,9 +62,10 @@ Deno.serve(async (req) => {
       const { error: dup } = await db.from('sent_reminders').insert({ key });
       if (dup) continue; // already sent
 
+      const icon = event.important ? '❗' : event.kind === 'class' ? '🎒' : '⏰';
       const payload = JSON.stringify({
-        title: event.kind === 'class' ? `🎒 Sắp vào học: ${event.title}` : `📚 Đến giờ ôn: ${event.title}`,
-        body: `${formatHM(event.startMin)} · ${event.subtitle}`,
+        title: `${icon} ${event.kind === 'class' ? 'Sắp vào học' : 'Sắp tới'}: ${event.title}`,
+        body: [`${formatHM(event.startMin)} · ${event.subtitle}`, event.note].filter(Boolean).join('\n'),
       });
       await Promise.all(
         spaceSubs.map(async (s) => {

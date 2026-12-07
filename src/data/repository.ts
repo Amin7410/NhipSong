@@ -3,7 +3,8 @@ import type {
   CourseException,
   Note,
   Schedule,
-  StudyBlock,
+  Activity,
+  SessionNote,
   Subject,
 } from '../domain/index.ts';
 import { demoStore } from './demoStore.ts';
@@ -16,6 +17,7 @@ const TABLE = {
   course: 'courses',
   exception: 'course_exceptions',
   block: 'study_blocks',
+  session: 'course_session_notes',
 } as const;
 
 const DEMO_KEY: Record<EntityKind, keyof Schedule> = {
@@ -23,6 +25,7 @@ const DEMO_KEY: Record<EntityKind, keyof Schedule> = {
   course: 'courses',
   exception: 'exceptions',
   block: 'blocks',
+  session: 'sessionNotes',
 };
 
 export type EntityKind = keyof typeof TABLE;
@@ -30,7 +33,8 @@ type EntityOf<K extends EntityKind> = {
   subject: Subject;
   course: Course;
   exception: CourseException;
-  block: StudyBlock;
+  block: Activity;
+  session: SessionNote;
 }[K];
 
 export const REALTIME_TABLES = [...Object.values(TABLE), 'notes'];
@@ -84,14 +88,15 @@ export class SpaceRepository {
 
   async loadSchedule(): Promise<Schedule> {
     if (isDemoMode) return demoStore.loadSchedule();
-    const [subjects, courses, exceptions, blocks] = await Promise.all(
-      (['subject', 'course', 'exception', 'block'] as const).map((k) => this.list(k)),
+    const [subjects, courses, exceptions, blocks, sessionNotes] = await Promise.all(
+      (['subject', 'course', 'exception', 'block', 'session'] as const).map((k) => this.list(k)),
     );
     return {
       subjects: subjects as Subject[],
       courses: courses as Course[],
       exceptions: exceptions as CourseException[],
-      blocks: blocks as StudyBlock[],
+      blocks: blocks as Activity[],
+      sessionNotes: sessionNotes as SessionNote[],
     };
   }
 
@@ -110,7 +115,7 @@ export class SpaceRepository {
   }
 
   /** Inserts many study blocks in one round trip (used by "copy week"). */
-  async createBlocks(blocks: Omit<StudyBlock, 'id'>[]): Promise<void> {
+  async createBlocks(blocks: Omit<Activity, 'id'>[]): Promise<void> {
     if (blocks.length === 0) return;
     if (isDemoMode) {
       for (const b of blocks) demoStore.create('blocks', b as never);

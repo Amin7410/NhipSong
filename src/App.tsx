@@ -18,7 +18,7 @@ const TABS = [
 
 type TabId = (typeof TABS)[number]['id'];
 
-const COLLAPSE_KEY = 'nhip-hoc:nav-collapsed';
+const COLLAPSE_KEY = 'nhip-song:nav-collapsed';
 
 function useCollapsedNav() {
   const [collapsed, setCollapsed] = useState(() => {
@@ -47,7 +47,7 @@ function Shell() {
       <nav className="nav">
         <div className="nav-brand">
           <img src="/icon.svg" alt="" width={28} />
-          <span className="nav-brand-name">Nhịp Học</span>
+          <span className="nav-brand-name">Nhịp Sống</span>
           <button
             className="nav-toggle"
             onClick={toggleNav}

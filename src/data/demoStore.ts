@@ -6,11 +6,12 @@ import {
   type CourseException,
   type Note,
   type Schedule,
-  type StudyBlock,
+  type SessionNote,
+  type Activity,
   type Subject,
 } from '../domain/index.ts';
 
-const STORAGE_KEY = 'nhip-hoc-demo-v1';
+const STORAGE_KEY = 'nhip-song-demo-v2';
 
 export interface DemoMember {
   userId: string;
@@ -55,14 +56,18 @@ function createInitialState(): DemoSpaceState {
     { id: 'exc-2', courseId: 'crs-1', date: days[9], kind: 'makeup', startPeriod: 7, endPeriod: 9, room: 'A2-305' },
   ];
 
-  const blocks: StudyBlock[] = [
-    { id: 'blk-1', subjectId: 'sub-1', title: 'Làm bài tập chương 3', date: days[0], startMin: 1170, durationMin: 45, status: 'done' },
-    { id: 'blk-2', subjectId: 'sub-2', title: 'Luyện nghe Part 3–4', date: days[1], startMin: 1200, durationMin: 30, status: 'done' },
-    { id: 'blk-3', subjectId: 'sub-3', title: 'Thực hành React hooks', date: days[2], startMin: 1170, durationMin: 60, status: 'missed' },
-    { id: 'blk-4', subjectId: 'sub-1', title: 'Ôn công thức tích phân', date: today, startMin: 1170, durationMin: 45, status: 'todo' },
-    { id: 'blk-5', subjectId: 'sub-2', title: 'Từ vựng chủ đề Tech', date: addDays(today, 1), startMin: 540, durationMin: 30, status: 'todo' },
+  const blocks: Activity[] = [
+    { id: 'blk-1', subjectId: 'sub-1', title: 'Làm bài tập chương 3', date: days[0], startMin: 1170, durationMin: 45, status: 'done', note: '', important: false },
+    { id: 'blk-2', subjectId: 'sub-2', title: 'Luyện nghe Part 3–4', date: days[1], startMin: 1200, durationMin: 30, status: 'done', note: '', important: false },
+    { id: 'blk-3', subjectId: 'sub-3', title: 'Thực hành React hooks', date: days[2], startMin: 1170, durationMin: 60, status: 'missed', note: '', important: false },
+    { id: 'blk-4', subjectId: 'sub-1', title: 'Ôn công thức tích phân', date: today, startMin: 1170, durationMin: 45, status: 'todo', note: 'Làm hết bài 1–10 trang 52, mai nộp', important: true },
+    { id: 'blk-5', subjectId: 'sub-2', title: 'Từ vựng chủ đề Tech', date: addDays(today, 1), startMin: 540, durationMin: 30, status: 'todo', note: '', important: false },
     // Intentionally overlaps with Tuesday morning class (crs-2: 09:20-12:00) to showcase conflict badge
-    { id: 'blk-6', subjectId: 'sub-4', title: 'Đọc trước giáo trình', date: days[1], startMin: 600, durationMin: 30, status: 'todo' },
+    { id: 'blk-6', subjectId: 'sub-4', title: 'Đọc trước giáo trình', date: days[1], startMin: 600, durationMin: 30, status: 'todo', note: '', important: false },
+  ];
+
+  const sessionNotes: SessionNote[] = [
+    { id: 'ssn-1', courseId: 'crs-3', date: days[2], note: 'Kiểm tra giữa kỳ — mang laptop', important: true },
   ];
 
   const notes: Note[] = [
@@ -92,7 +97,7 @@ function createInitialState(): DemoSpaceState {
       { userId: 'demo-user-1', displayName: 'Mây' },
       { userId: 'demo-user-2', displayName: 'Gió' },
     ],
-    schedule: { subjects, courses, exceptions, blocks },
+    schedule: { subjects, courses, exceptions, blocks, sessionNotes },
     notes,
   };
 }

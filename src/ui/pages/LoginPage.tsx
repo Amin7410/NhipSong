@@ -21,8 +21,8 @@ export function LoginPage() {
     <div className="login">
       <div className="login-card">
         <img src="/icon.svg" alt="" width={72} height={72} />
-        <h1>Nhịp Học</h1>
-        <p className="muted">Cùng nhau giữ nhịp học mỗi ngày 🌷</p>
+        <h1>Nhịp Sống</h1>
+        <p className="muted">Cùng nhau giữ nhịp sống mỗi ngày 🌷</p>
         <Segmented options={MODES} value={mode} onChange={setMode} />
         <form className="form" onSubmit={submit}>
           {mode === 'Tạo tài khoản' && (

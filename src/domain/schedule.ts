@@ -1,8 +1,14 @@
 import { periodLabel, periodSpan } from './periods.ts';
 import { weekdayOf } from './time.ts';
-import type { CalendarEvent, Course, CourseException, ISODate, Schedule, Subject } from './types.ts';
+import type { CalendarEvent, Course, CourseException, ISODate, Schedule, SessionNote, Subject } from './types.ts';
 
 const FALLBACK_COLOR = '#b9a7f5';
+const sessionKey = (courseId: string, date: ISODate) => `${courseId}@${date}`;
+
+/** The note attached to one occurrence of a class, if any. */
+export function findSessionNote(notes: SessionNote[], courseId: string, date: ISODate): SessionNote | undefined {
+  return notes.find((n) => n.courseId === courseId && n.date === date);
+}
 
 /** Expand the recurring timetable + exceptions + home blocks into timeline events for given days. */
 export function buildEvents(schedule: Schedule, days: ISODate[]): CalendarEvent[] {
@@ -28,25 +34,33 @@ export function buildEvents(schedule: Schedule, days: ISODate[]): CalendarEvent[
       return [makeupEvent(e, course, subjectById.get(course.subjectId))];
     });
 
-  const studyEvents: CalendarEvent[] = schedule.blocks
+  const notesBySession = new Map(schedule.sessionNotes.map((n) => [sessionKey(n.courseId, n.date), n]));
+  const withSessionNote = (e: CalendarEvent): CalendarEvent => {
+    const n = notesBySession.get(sessionKey(e.sourceId, e.date));
+    return n ? { ...e, note: n.note, important: n.important } : e;
+  };
+
+  const activityEvents: CalendarEvent[] = schedule.blocks
     .filter((b) => daySet.has(b.date))
     .map((b) => {
       const subject = b.subjectId ? subjectById.get(b.subjectId) : undefined;
       return {
-        key: `study:${b.id}`,
-        kind: 'study',
+        key: `activity:${b.id}`,
+        kind: 'activity',
         sourceId: b.id,
         date: b.date,
         startMin: b.startMin,
         endMin: b.startMin + b.durationMin,
-        title: b.title || subject?.name || 'Tự học',
+        title: b.title || subject?.name || 'Hoạt động',
         subtitle: `${b.durationMin} phút${subject && b.title ? ` · ${subject.name}` : ''}`,
         color: subject?.color ?? FALLBACK_COLOR,
+        note: b.note,
+        important: b.important,
         status: b.status,
       };
     });
 
-  return [...classEvents, ...makeupEvents, ...studyEvents].sort(
+  return [...[...classEvents, ...makeupEvents].map(withSessionNote), ...activityEvents].sort(
     (a, b) => a.date.localeCompare(b.date) || a.startMin - b.startMin,
   );
 }
@@ -89,6 +103,8 @@ function classEvent(
     title: subject?.name ?? 'Môn học',
     subtitle: [periodLabel(from, to), room].filter(Boolean).join(' · '),
     color: subject?.color ?? FALLBACK_COLOR,
+    note: '',
+    important: false,
     isMakeup,
   };
 }

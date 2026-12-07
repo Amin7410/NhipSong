@@ -28,7 +28,9 @@ function buildContext(schedule: Schedule, days: ISODate[], goal: string) {
       date: e.date,
       from: formatHM(e.startMin),
       to: formatHM(e.endMin),
-      type: e.kind === 'class' ? 'học trên trường' : 'tự học',
+      type: e.kind === 'class' ? 'môn học trên trường' : 'hoạt động',
+      note: e.note || undefined,
+      important: e.important || undefined,
       title: e.title,
       status: e.status,
     })),
@@ -53,11 +55,11 @@ function demoReview(schedule: Schedule, days: ISODate[]): string {
   const topMissed = [...stats.bySubject].sort((a, b) => b.missedMin - a.missedMin)[0];
   return [
     '• Chế độ dùng thử (AI mô phỏng cục bộ):',
-    `• Điểm làm tốt: Bạn đã hoàn thành ${stats.doneMin}/${stats.plannedMin} phút tự học (${pct}% các khối đã xử lý).`,
+    `• Điểm làm tốt: Bạn đã hoàn thành ${stats.doneMin}/${stats.plannedMin} phút hoạt động (${pct}% các hoạt động đã xử lý).`,
     topMissed && topMissed.missedMin > 0
-      ? `• Cần chú ý: Môn ${topMissed.name} đang bị lỡ ${topMissed.missedMin} phút, thử chia nhỏ thành khối 30 phút xem sao nhé.`
-      : '• Nhịp học đang khá đều, chưa có môn nào bị lỡ nhiều.',
-    '• Gợi ý tuần tới: 1) Chừa 15 phút nghỉ sau ca học trên trường, 2) Ưu tiên khối 30–45 phút buổi tối, 3) Ghi chú ngắn sau mỗi buổi để giữ động lực ✨.',
+      ? `• Cần chú ý: Môn ${topMissed.name} đang bị lỡ ${topMissed.missedMin} phút, thử chia nhỏ thành các hoạt động 30 phút xem sao nhé.`
+      : '• Nhịp sống đang khá đều, chưa có môn nào bị lỡ nhiều.',
+    '• Gợi ý tuần tới: 1) Chừa 15 phút nghỉ sau ca học trên trường, 2) Ưu tiên hoạt động 30–45 phút buổi tối, 3) Ghi chú ngắn sau mỗi buổi để giữ động lực ✨.',
   ].join('\n');
 }
 
@@ -76,7 +78,7 @@ function demoSuggest(schedule: Schedule, days: ISODate[], goal: string): BlockSu
       start: formatHM(startMin),
       durationMin: picks.length % 2 === 0 ? 45 : 30,
       subjectId: subj?.id ?? null,
-      title: goal.trim() ? `${goal.trim().slice(0, 28)} (${subj?.name ?? 'Tự học'})` : `Ôn tập ${subj?.name ?? 'tự chọn'}`,
+      title: goal.trim() ? `${goal.trim().slice(0, 28)} (${subj?.name ?? 'Hoạt động'})` : `Ôn tập ${subj?.name ?? 'tự chọn'}`,
       reason: 'Khung giờ trống thoáng, không trùng lịch trên trường.',
     });
   }

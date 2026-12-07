@@ -12,9 +12,9 @@ export default defineConfig({
       registerType: 'autoUpdate',
       injectManifest: { globPatterns: ['**/*.{js,css,html,svg,png}'] },
       manifest: {
-        name: 'Nhịp Học',
-        short_name: 'Nhịp Học',
-        description: 'Thời gian biểu học tập 2 tuần',
+        name: 'Nhịp Sống',
+        short_name: 'Nhịp Sống',
+        description: 'Thời khoá biểu 2 tuần cho hai người',
         lang: 'vi',
         theme_color: '#fff7f9',
         background_color: '#fff7f9',

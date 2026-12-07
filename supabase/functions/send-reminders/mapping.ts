@@ -6,6 +6,7 @@ export interface DbRows {
   courses: Row[] | null;
   exceptions: Row[] | null;
   blocks: Row[] | null;
+  sessionNotes: Row[] | null;
 }
 
 const camel = (row: Row) =>
@@ -18,5 +19,6 @@ export function fromDbSchedule(rows: DbRows): Schedule {
     courses: map(rows.courses),
     exceptions: map(rows.exceptions),
     blocks: map(rows.blocks),
+    sessionNotes: map(rows.sessionNotes),
   };
 }

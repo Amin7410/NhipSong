@@ -1,10 +1,13 @@
-# Nhịp Học 🌷
+# Nhịp Sống 🌷
 
-PWA thời gian biểu học tập cho 2 người, dùng chung trên iPhone, Android và laptop.
+PWA thời khoá biểu cho 2 người, dùng chung trên iPhone, Android và laptop.
 
 - Theo dõi **2 tuần** (tuần này + tuần sau), tự lùi khi sang tuần mới
-- **Lịch trường** theo ca/tiết (5 ca × 3 tiết × 50 phút), lặp lại hằng tuần, có **nghỉ buổi** và **học bù**
-- **Khối học ở nhà** 15/30/45/60 phút: chưa làm / đã xong / bị lỡ, kèm **ghi chú & nhận xét**
+- **Môn học** ở trường theo ca/tiết (5 ca × 3 tiết × 50 phút), lặp lại hằng tuần, có **nghỉ buổi** và **học bù**
+- **Hoạt động** ngoài giờ học 15/30/45/60 phút: chưa làm / đã xong / bị lỡ, kèm **ghi chú nội dung** và **lời nhắn** giữa hai người
+- Bật **❗ Quan trọng** để tô đỏ một hoạt động hoặc một buổi học cụ thể (VD: kiểm tra giữa kỳ)
+- Xem **theo ngày** (chi tiết, kéo thả) hoặc **cả tuần** (tổng quan) — cả trên điện thoại
+- **Kéo thả** để dời giờ / đổi thời lượng, có **Hoàn tác**; **chép tuần này sang tuần sau** một chạm
 - Cảnh báo **trùng giờ**, **thống kê** theo môn, **AI Gemini** nhận xét tuần + gợi ý xếp lịch
 - **Thông báo** trước giờ học/ôn 10 phút, **đồng bộ realtime** giữa hai người
 
@@ -30,7 +33,8 @@ Phụ thuộc chỉ đi một chiều: `ui → app → data/services → domain`
 
 ### 1. Supabase (database + đăng nhập)
 1. Tạo project miễn phí tại https://supabase.com (region Singapore).
-2. **SQL Editor** → dán toàn bộ `supabase/migrations/20261207000000_init.sql` → Run.
+2. **SQL Editor** → chạy lần lượt **từng file** trong `supabase/migrations/` theo thứ tự tên (`20261207…init.sql`, rồi `20261208…notes_important.sql`).
+   Đã chạy file init từ trước? Chỉ cần chạy thêm file `20261208…`.
 3. **Authentication → Providers → Email**: tắt *Confirm email* cho tiện (hoặc giữ để xác nhận qua mail).
 4. **Project Settings → API**: copy `Project URL` và `anon public key`.
 
@@ -87,6 +91,7 @@ Từ đó cả hai cùng xem và sửa một lịch.
 
 ## Dùng hằng ngày
 - **Trường**: thêm môn (chạm chấm màu để đổi màu) → *+ Buổi học* → chọn *Theo ca* hoặc *Theo tiết*.
-- **Lịch**: chạm vào chỗ trống để thêm khối học đúng giờ đó; chạm khối để đánh dấu xong/lỡ và để lại lời nhắn.
-  Chạm buổi học trên trường → *Buổi này được nghỉ*. Học bù: tab Trường → *Học bù*.
-- **AI**: *Nhận xét giúp mình* hoặc nhập mục tiêu → *Gợi ý khối học* → *Thêm* từng gợi ý muốn giữ.
+- **Lịch**: chạm chỗ trống để thêm hoạt động; chạm hoạt động để đánh dấu xong/lỡ, bật Quan trọng, để lại lời nhắn.
+  Nhấn giữ (điện thoại) hoặc kéo (laptop) để dời giờ; kéo mép dưới để đổi thời lượng. Nút **☰ Ngày / ▦ Tuần** đổi cách xem; ở chế độ Tuần chạm tên ngày để xem chi tiết ngày đó.
+  Chạm buổi học trên trường → ghi chú / bật Quan trọng cho riêng buổi đó, hoặc *Buổi này được nghỉ*. Học bù: tab Trường → *Học bù*.
+- **AI**: *Nhận xét giúp mình* hoặc nhập mục tiêu → *Gợi ý hoạt động* → *Thêm* từng gợi ý muốn giữ.

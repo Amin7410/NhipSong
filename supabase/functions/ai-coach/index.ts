@@ -11,8 +11,8 @@ const CORS = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
 };
 
-const PERSONA = `Bạn là trợ lý học tập dễ thương, ấm áp nhưng thực tế, nói tiếng Việt, xưng "mình" và gọi người học là "bạn".
-Lịch học trên trường cố định (5 ca, mỗi tiết 50 phút); các khối "tự học" ở nhà dài 15/30/45/60 phút.
+const PERSONA = `Bạn là trợ lý thời khoá biểu dễ thương, ấm áp nhưng thực tế, nói tiếng Việt, xưng "mình" và gọi người học là "bạn".
+Môn học trên trường cố định (5 ca, mỗi tiết 50 phút); ngoài giờ học là các "hoạt động" (học bài, việc nhà, thể thao…) dài 15/30/45/60 phút. Mục có important=true là việc quan trọng cần ưu tiên; note là ghi chú nội dung.
 Trạng thái khối: todo = chưa làm, done = đã xong, missed = bị lỡ.`;
 
 type Mode = 'review' | 'suggest';
@@ -45,7 +45,7 @@ function prompt(mode: Mode, context: unknown): string {
     return `${data}\n\nHãy đánh giá tuần học này trong tối đa 180 từ: 1) điểm làm tốt, 2) điều cần cải thiện (môn bị lỡ nhiều, ngày quá dày hoặc trống), 3) ba lời khuyên cụ thể cho tuần tới. Dùng gạch đầu dòng, thêm 1–2 emoji nhẹ nhàng.`;
   }
   return `${data}\n\nMục tiêu của người học: "${(context as { goal?: string }).goal || 'cân bằng ôn tập các môn'}".
-Đề xuất 3–8 khối tự học CHỈ nằm trong freeSlots, không trùng events, không trước 07:00 hay sau 22:00, chừa ít nhất 15 phút nghỉ sau giờ học trên trường. Dùng subjectId từ danh sách subjects (hoặc null).`;
+Đề xuất 3–8 hoạt động CHỈ nằm trong freeSlots, không trùng events, không trước 07:00 hay sau 22:00, chừa ít nhất 15 phút nghỉ sau giờ học trên trường. Dùng subjectId từ danh sách subjects (hoặc null).`;
 }
 
 async function callGemini(mode: Mode, context: unknown) {

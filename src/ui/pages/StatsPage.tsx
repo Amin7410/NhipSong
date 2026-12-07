@@ -27,7 +27,7 @@ export function StatsPage() {
       <Segmented options={WEEKS} value={week} onChange={setWeek} />
 
       {stats.plannedMin === 0 ? (
-        <EmptyState emoji="🌱" title="Chưa có khối học nào trong tuần" />
+        <EmptyState emoji="🌱" title="Chưa có hoạt động nào trong tuần" />
       ) : (
         <>
           <div className="stat-grid">

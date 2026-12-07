@@ -120,3 +120,22 @@ export function formatDuration(min: number): string {
   const m = min % 60;
   return h ? `${h}g${m ? ` ${m}p` : ''}` : `${m}p`;
 }
+
+/** Switch that marks an item as important (highlighted red on the timeline). */
+export function ImportantToggle({ checked, onChange }: { checked: boolean; onChange(v: boolean): void }) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      className={checked ? 'important-toggle is-on' : 'important-toggle'}
+      onClick={() => onChange(!checked)}
+    >
+      <span className="important-toggle-label">
+        <b>❗ Quan trọng</b>
+        <small>Tô đỏ trên lịch để dễ chú ý</small>
+      </span>
+      <span className="switch" aria-hidden />
+    </button>
+  );
+}

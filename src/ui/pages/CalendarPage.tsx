@@ -16,19 +16,19 @@ import {
   type CalendarEvent,
   type ISODate,
   type Minutes,
-  type StudyBlock,
+  type Activity,
 } from '../../domain/index.ts';
 import { DayStrip } from '../components/DayStrip.tsx';
 import { Timeline } from '../components/Timeline.tsx';
-import { useAction, useMediaQuery } from '../components/common.tsx';
+import { Segmented, useAction, useMediaQuery } from '../components/common.tsx';
 import type { BlockPlacement } from '../components/useBlockDrag.ts';
-import { BlockDetail } from '../features/BlockDetail.tsx';
-import { BlockForm } from '../features/BlockForm.tsx';
+import { ActivityDetail } from '../features/ActivityDetail.tsx';
+import { ActivityForm } from '../features/ActivityForm.tsx';
 import { ClassDetail } from '../features/ClassDetail.tsx';
 
 type Panel =
   | { type: 'new'; date: ISODate; startMin: Minutes }
-  | { type: 'edit'; block: StudyBlock }
+  | { type: 'edit'; block: Activity }
   | { type: 'block'; blockId: string }
   | { type: 'class'; event: CalendarEvent }
   | null;
@@ -40,6 +40,7 @@ export function CalendarPage() {
   // Optimistic placement of a block that was just dropped, until the save round-trip finishes.
   const [pending, setPending] = useState<{ blockId: string; next: BlockPlacement } | null>(null);
   const isWide = useMediaQuery('(min-width: 900px)');
+  const [view, setView] = useCalendarView(isWide ? 'Tuần' : 'Ngày');
   const today = toISODate(new Date());
   const window14 = useMemo(() => twoWeekWindow(today), [today]);
   const [selected, setSelected] = useState<ISODate>(today);
@@ -73,7 +74,8 @@ export function CalendarPage() {
   const conflicts = useMemo(() => findConflicts(events), [events]);
   const busyDays = useMemo(() => new Set(events.map((e) => e.date)), [events]);
 
-  const visibleDays = isWide ? window14.filter((d) => startOfWeek(d) === startOfWeek(selected)) : [selected];
+  const isWeek = view === 'Tuần';
+  const visibleDays = isWeek ? window14.filter((d) => startOfWeek(d) === startOfWeek(selected)) : [selected];
   const conflictCount = events.filter((e) => visibleDays.includes(e.date) && conflicts.has(e.key)).length;
   const openBlock = panel?.type === 'block' ? schedule.blocks.find((b) => b.id === panel.blockId) : undefined;
 
@@ -87,10 +89,10 @@ export function CalendarPage() {
     run(async () => {
       const copies = copyWeekBlocks(schedule.blocks, fromMonday);
       if (copies.length === 0) {
-        showToast('Tuần sau đã có đủ các khối này rồi 👌');
+        showToast('Tuần sau đã có đủ các hoạt động này rồi 👌');
       } else {
         await mutate((r) => r.createBlocks(copies));
-        showToast(`Đã chép ${copies.length} khối sang tuần sau — chỉnh nhẹ nếu cần nhé ✨`);
+        showToast(`Đã chép ${copies.length} hoạt động sang tuần sau — chỉnh nhẹ nếu cần nhé ✨`);
       }
     });
 
@@ -100,7 +102,7 @@ export function CalendarPage() {
     <div className="page">
       <header className="page-header">
         <div>
-          <p className="eyebrow">{isWide ? 'Lịch tuần' : WEEKDAY_LONG[weekdayOf(selected)]}</p>
+          <p className="eyebrow">{isWeek ? 'Lịch tuần' : WEEKDAY_LONG[weekdayOf(selected)]}</p>
           <h1>
             {parseISODate(selected).getDate()} tháng {parseISODate(selected).getMonth() + 1}
           </h1>
@@ -109,22 +111,27 @@ export function CalendarPage() {
           <button
             className="btn"
             disabled={busy}
-            title="Sao chép các khối học ở nhà của tuần đang xem sang tuần kế tiếp"
+            title="Sao chép các hoạt động của tuần đang xem sang tuần kế tiếp"
             onClick={() => copyWeek(viewedMonday)}
           >
             ⧉ <span className="hide-sm">Chép sang </span>tuần sau
           </button>
           <button className="btn btn--primary" onClick={() => setPanel({ type: 'new', date: selected, startMin: nextQuarter() })}>
-            + Khối học
+            + Hoạt động
           </button>
         </div>
       </header>
 
-      <DayStrip days={window14} selected={selected} busyDays={busyDays} onSelect={setSelected} />
+      <div className="calendar-toolbar">
+        <DayStrip days={window14} selected={selected} busyDays={busyDays} onSelect={setSelected} />
+        <div className="view-switch">
+          <Segmented options={VIEWS} value={view} onChange={setView} render={(v) => (v === 'Ngày' ? '☰ Ngày' : '▦ Tuần')} />
+        </div>
+      </div>
 
       {nextWeekEmpty && (
         <div className="banner banner--info">
-          <span>🌱 Tuần sau chưa có khối học nào. Dùng lại lịch tuần này cho nhanh?</span>
+          <span>🌱 Tuần sau chưa có hoạt động nào. Dùng lại lịch tuần này cho nhanh?</span>
           <button className="btn btn--primary btn--sm" disabled={busy} onClick={() => copyWeek(thisMonday)}>
             Chép tuần này
           </button>
@@ -145,20 +152,22 @@ export function CalendarPage() {
       <Timeline
         onBlockChange={moveBlock}
         days={visibleDays}
+        compact={isWeek && !isWide}
+        onDayClick={isWeek ? (d) => { setSelected(d); setView('Ngày'); } : undefined}
         events={events}
         conflicts={conflicts}
         onEmptyClick={(date, startMin) => setPanel({ type: 'new', date, startMin })}
         onEventClick={(ev) =>
-          setPanel(ev.kind === 'study' ? { type: 'block', blockId: ev.sourceId } : { type: 'class', event: ev })
+          setPanel(ev.kind === 'activity' ? { type: 'block', blockId: ev.sourceId } : { type: 'class', event: ev })
         }
       />
 
-      {panel?.type === 'new' && <BlockForm date={panel.date} startMin={panel.startMin} onClose={() => setPanel(null)} />}
+      {panel?.type === 'new' && <ActivityForm date={panel.date} startMin={panel.startMin} onClose={() => setPanel(null)} />}
       {panel?.type === 'edit' && (
-        <BlockForm initial={panel.block} date={panel.block.date} startMin={panel.block.startMin} onClose={() => setPanel(null)} />
+        <ActivityForm initial={panel.block} date={panel.block.date} startMin={panel.block.startMin} onClose={() => setPanel(null)} />
       )}
       {openBlock && (
-        <BlockDetail block={openBlock} onEdit={() => setPanel({ type: 'edit', block: openBlock })} onClose={() => setPanel(null)} />
+        <ActivityDetail block={openBlock} onEdit={() => setPanel({ type: 'edit', block: openBlock })} onClose={() => setPanel(null)} />
       )}
       {panel?.type === 'class' && <ClassDetail event={panel.event} onClose={() => setPanel(null)} />}
     </div>
@@ -181,4 +190,29 @@ function useToast() {
     timer.current = setTimeout(() => setToast(null), undo ? 5000 : 3000);
   };
   return { toast, showToast };
+}
+
+const VIEWS = ['Ngày', 'Tuần'] as const;
+type CalendarView = (typeof VIEWS)[number];
+const VIEW_KEY = 'nhip-song:calendar-view';
+
+/** Day (detail) vs week (overview) — remembered per device, defaulting by screen size. */
+function useCalendarView(fallback: CalendarView) {
+  const [view, setView] = useState<CalendarView>(() => {
+    try {
+      const saved = localStorage.getItem(VIEW_KEY);
+      return VIEWS.includes(saved as CalendarView) ? (saved as CalendarView) : fallback;
+    } catch {
+      return fallback;
+    }
+  });
+  const change = (v: CalendarView) => {
+    setView(v);
+    try {
+      localStorage.setItem(VIEW_KEY, v);
+    } catch {
+      /* storage unavailable: keep in memory only */
+    }
+  };
+  return [view, change] as const;
 }
