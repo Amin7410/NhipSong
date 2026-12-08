@@ -3,12 +3,18 @@
 // (copied by `npm run sync:domain`) so reminders match exactly what the app shows.
 import { createClient } from 'npm:@supabase/supabase-js@2';
 import webpush from 'npm:web-push@3.6.7';
-import { buildEvents, formatHM, type Schedule } from '../_shared/domain/index.ts';
-import { fromDbSchedule, type DbRows } from './mapping.ts';
+import { buildEvents, formatHM } from '../_shared/domain/index.ts';
+import { loadDaySchedule, localNow } from '../_shared/schedule.ts';
 
 const LEAD_MIN = 10; // remind this many minutes before start
 const WINDOW_MIN = 5; // must match the cron interval
-const TZ_OFFSET_MIN = Number(Deno.env.get('APP_TZ_OFFSET_MIN') ?? 420); // Asia/Ho_Chi_Minh = UTC+7
+
+interface PushSub {
+  endpoint: string;
+  p256dh: string;
+  auth: string;
+  space_id: string;
+}
 
 const db = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
 webpush.setVapidDetails(
@@ -17,41 +23,18 @@ webpush.setVapidDetails(
   Deno.env.get('VAPID_PRIVATE_KEY')!,
 );
 
-function localNow() {
-  const d = new Date(Date.now() + TZ_OFFSET_MIN * 60_000);
-  return { date: d.toISOString().slice(0, 10), minutes: d.getUTCHours() * 60 + d.getUTCMinutes() };
-}
-
-async function loadSchedule(spaceId: string, date: string): Promise<Schedule> {
-  const q = (table: string) => db.from(table).select('*').eq('space_id', spaceId);
-  const [subjects, courses, exceptions, blocks, sessionNotes] = await Promise.all([
-    q('subjects'),
-    q('courses'),
-    q('course_exceptions').eq('date', date),
-    q('study_blocks').eq('date', date).eq('status', 'todo'),
-    q('course_session_notes').eq('date', date),
-  ]);
-  return fromDbSchedule({
-    subjects: subjects.data,
-    courses: courses.data,
-    exceptions: exceptions.data,
-    blocks: blocks.data,
-    sessionNotes: sessionNotes.data,
-  } as DbRows);
-}
-
 Deno.serve(async (req) => {
   if (req.headers.get('Authorization') !== `Bearer ${Deno.env.get('CRON_SECRET')}`) {
     return new Response('unauthorized', { status: 401 });
   }
 
   const now = localNow();
-  const { data: subs } = await db.from('push_subscriptions').select('*');
-  const bySpace = Map.groupBy(subs ?? [], (s: { space_id: string }) => s.space_id);
+  const { data: subs } = await db.from('push_subscriptions').select('endpoint, p256dh, auth, space_id');
+  const bySpace = Map.groupBy((subs ?? []) as PushSub[], (s) => s.space_id);
   let sent = 0;
 
   for (const [spaceId, spaceSubs] of bySpace) {
-    const schedule = await loadSchedule(spaceId, now.date);
+    const schedule = await loadDaySchedule(db, spaceId, now.date, { todoOnly: true });
     const due = buildEvents(schedule, [now.date]).filter((e) => {
       const until = e.startMin - now.minutes;
       return until > LEAD_MIN - WINDOW_MIN && until <= LEAD_MIN;

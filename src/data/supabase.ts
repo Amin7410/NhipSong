@@ -16,3 +16,8 @@ export function requireSupabase(): SupabaseClient {
   }
   return supabase;
 }
+
+/** Public URL of an Edge Function (used for links that open outside the app, e.g. the wallpaper). */
+export function functionUrl(name: string): string {
+  return `${(url ?? '').replace(/\/$/, '')}/functions/v1/${name}`;
+}

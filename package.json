@@ -10,7 +10,7 @@
     "test": "vitest run",
     "typecheck": "tsc -b",
     "sync:domain": "node scripts/sync-domain.mjs",
-    "deploy:functions": "npm run sync:domain && supabase functions deploy ai-coach && supabase functions deploy send-reminders"
+    "deploy:functions": "npm run sync:domain && supabase functions deploy ai-coach && supabase functions deploy send-reminders && supabase functions deploy wallpaper"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.45.0",

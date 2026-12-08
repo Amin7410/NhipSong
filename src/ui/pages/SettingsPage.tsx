@@ -5,6 +5,7 @@ import { demoStore } from '../../data/demoStore.ts';
 import { isDemoMode } from '../../data/supabase.ts';
 import { disablePush, enablePush, getPushState, type PushState } from '../../services/push.ts';
 import { useAction } from '../components/common.tsx';
+import { WallpaperSettings } from '../features/WallpaperSettings.tsx';
 
 const PUSH_TEXT: Record<PushState, string> = {
   unsupported: 'Trình duyệt này chưa hỗ trợ thông báo.',
@@ -48,6 +49,8 @@ export function SettingsPage() {
           <button className="btn btn--primary" disabled={busy || code.trim().length !== 6}>Tham gia</button>
         </form>
       </div>
+
+      <WallpaperSettings />
 
       <div className="card">
         <h3 className="section-title">Thông báo</h3>

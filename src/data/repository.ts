@@ -12,7 +12,7 @@ import type {
 } from '../domain/index.ts';
 import { demoStore } from './demoStore.ts';
 import { fromRow, toRow } from './mapping.ts';
-import { isDemoMode, requireSupabase } from './supabase.ts';
+import { functionUrl, isDemoMode, requireSupabase } from './supabase.ts';
 
 /** Tables holding space-scoped domain entities. */
 const TABLE = {
@@ -167,7 +167,14 @@ export class SpaceRepository {
     );
   }
 
-  async listNotes(blockId: string, members: Member[]): Promise<Note[]> {
+  /** Secret link of the caller's auto-updating lock-screen wallpaper (a new link when `rotate`). */
+  async wallpaperUrl(rotate = false): Promise<string> {
+    if (isDemoMode) throw new Error('Hình nền tự cập nhật cần Supabase — chế độ demo chưa hỗ trợ.');
+    const token: string = unwrap(await requireSupabase().rpc('wallpaper_token', { p_rotate: rotate }));
+    return `${functionUrl('wallpaper')}?t=${token}`;
+  }
+
+    async listNotes(blockId: string, members: Member[]): Promise<Note[]> {
     if (isDemoMode) return demoStore.listNotes(blockId);
     const rows = unwrap(
       await requireSupabase().from('notes').select('*').eq('block_id', blockId).order('created_at'),

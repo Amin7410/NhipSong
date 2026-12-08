@@ -3,6 +3,10 @@ import {
   buildEvents,
   computeWeekStats,
   copyWeekBlocks,
+  renderWallpaperSvg,
+  snapshotAt,
+  twemojiCode,
+  type CalendarEvent,
   fitOverlay,
   PAGE_H,
   timeToPageY,
@@ -147,5 +151,29 @@ describe('decor overlay mapping', () => {
     expect(narrow.sx).toBeCloseTo(0.3);
     expect(narrow.offsetX).toBeCloseTo(0);
     expect(narrow.stickerStretch).toBeCloseTo(0.5 / 0.3);
+  });
+});
+
+describe('wallpaper', () => {
+  const ev = (key: string, start: number, end: number, extra: Partial<CalendarEvent> = {}): CalendarEvent => ({
+    key, kind: 'activity', sourceId: key, date: '2026-12-08', startMin: start, endMin: end,
+    title: key, subtitle: '', color: '#f00', note: '', important: false, ...extra,
+  });
+  it('splits the day into now / next / later', () => {
+    const s = snapshotAt([ev('a', 600, 660), ev('b', 700, 730), ev('c', 800, 830), ev('d', 900, 930)], 620);
+    expect(s.now?.key).toBe('a');
+    expect(s.next?.key).toBe('b');
+    expect(s.later.map((e) => e.key)).toEqual(['c', 'd']);
+  });
+  it('prefers the important one when two items overlap now', () => {
+    const s = snapshotAt([ev('x', 600, 700), ev('y', 610, 640, { important: true })], 620);
+    expect(s.now?.key).toBe('y');
+  });
+  it('renders escaped text and Twemoji file names', () => {
+    const svg = renderWallpaperSvg({ width: 1179, height: 2556, date: '2026-12-08', nowMin: 620, events: [ev('A & <B>', 600, 660)] });
+    expect(svg).toContain('A &amp; &lt;B&gt;');
+    expect(svg).toContain('còn 40 phút');
+    expect(twemojiCode('🐰')).toBe('1f430');
+    expect(twemojiCode('☀️')).toBe('2600');
   });
 });

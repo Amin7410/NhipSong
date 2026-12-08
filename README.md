@@ -7,6 +7,7 @@ PWA thời khoá biểu cho 2 người, dùng chung trên iPhone, Android và la
 - **Hoạt động** ngoài giờ học 15/30/45/60 phút: chưa làm / đã xong / bị lỡ, kèm **ghi chú nội dung** và **lời nhắn** giữa hai người
 - Bật **❗ Quan trọng** để tô đỏ một hoạt động hoặc một buổi học cụ thể (VD: kiểm tra giữa kỳ)
 - Xem **theo ngày** (chi tiết, kéo thả) hoặc **cả tuần** (tổng quan) — cả trên điện thoại
+- **Hình nền màn hình khoá tự cập nhật** (iPhone qua app Phím tắt): Bây giờ / Tiếp theo / Còn lại hôm nay trên nền hình trang trí
 - Tab **🎨 Trang trí**: 14 trang vẽ tự do cho 14 ngày — bút, bút dạ quang, tẩy, sticker, nền giấy, phóng to/kéo trang, hoàn tác, tự lưu và đồng bộ cho cả hai
 - **Kéo thả** để dời giờ / đổi thời lượng, có **Hoàn tác**; **chép tuần này sang tuần sau** một chạm
 - Cảnh báo **trùng giờ**, **thống kê** theo môn, **AI Gemini** nhận xét tuần + gợi ý xếp lịch
@@ -97,3 +98,18 @@ Từ đó cả hai cùng xem và sửa một lịch.
   Chạm buổi học trên trường → ghi chú / bật Quan trọng cho riêng buổi đó, hoặc *Buổi này được nghỉ*. Học bù: tab Trường → *Học bù*.
 - **Trang trí**: chọn một ngày → vẽ bằng 1 ngón, chụm 2 ngón để phóng to/di chuyển (laptop: Ctrl + lăn chuột để zoom, lăn chuột để cuộn). Công cụ 👆 để kéo, phóng to, xoay hoặc xoá sticker.
 - **AI**: *Nhận xét giúp mình* hoặc nhập mục tiêu → *Gợi ý hoạt động* → *Thêm* từng gợi ý muốn giữ.
+
+## Hình nền màn hình khoá (tuỳ chọn)
+
+1. SQL Editor → chạy `supabase/migrations/20261208020000_wallpaper_tokens.sql`.
+2. Deploy hàm (cần `APP_TZ_OFFSET_MIN=420` nếu chưa đặt ở bước thông báo):
+   ```bash
+   npm run sync:domain
+   supabase functions deploy wallpaper --no-verify-jwt
+   ```
+3. Trong app: **Cài đặt → Hình nền màn hình khoá → Lấy link hình nền**, chọn loại máy, sao chép link
+   và làm theo hướng dẫn hiện ngay bên dưới (app **Phím tắt** → “Lấy nội dung của URL” → “Đặt hình nền”,
+   rồi thêm **Tự động hoá** theo các mốc giờ).
+
+Ảnh được vẽ trên server (`supabase/functions/wallpaper`, dùng resvg) từ chính tầng `domain` của app.
+Link chứa một mã bí mật riêng cho mỗi người; bấm **Đổi link** nếu lỡ chia sẻ.
